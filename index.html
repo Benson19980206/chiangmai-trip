@@ -532,6 +532,30 @@ footer {
   </details>
 </section>
 
+<section class="section" id="nearbyExplore">
+<details class="card" open><summary>📍 附近探索・智慧行程推薦</summary>
+<p class="small-note">免 API 金鑰版本：依定位產生 Google Maps 搜尋，評分與營業資訊請在地圖確認。</p>
+<select class="form-input" id="exploreArea"><option value="Chiang Mai Old City">清邁古城</option><option value="Nimmanhaemin Chiang Mai">寧曼路</option><option value="Mila Thapae Chiang Mai">米拉塔佩飯店附近</option><option value="Ang Kaew Chiang Mai">Ang Kaew 區域（非別墅精確位置）</option></select>
+<button class="primary-btn" id="exploreGPS" style="margin-top:8px">使用目前位置</button>
+<p class="small-note" id="exploreStatus" role="status">目前以清邁古城為搜尋中心。</p>
+<div id="exploreLinks"></div>
+<p class="small-note">建議順序：上午景點 → 午餐 → 下午咖啡。地圖結果不保證在固定半徑內，也不保證達到指定評分；請確認距離、評論及八人座位。</p>
+</details></section>
+<script>
+(function(){
+const area=document.getElementById('exploreArea'), status=document.getElementById('exploreStatus'), links=document.getElementById('exploreLinks');
+let pos=null, generation=0;
+function render(){
+links.replaceChildren();
+for(const [label,q] of [['上午｜附近景點','tourist attractions'],['午餐｜高評分餐廳','top rated restaurants'],['下午｜高評分咖啡廳','top rated cafes']]){
+const a=document.createElement('a'); a.className='map-btn'; a.style.display='block'; a.style.marginTop='8px'; a.textContent=label+' ↗'; a.target='_blank'; a.rel='noopener noreferrer'; a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' near '+(pos||area.value)); links.appendChild(a);
+}}
+area.addEventListener('change',()=>{generation++;pos=null;status.textContent='已切換至選定區域。';render();});
+document.getElementById('exploreGPS').addEventListener('click',()=>{const request=++generation; if(!navigator.geolocation){status.textContent='裝置不支援定位，請選擇區域。';return;} status.textContent='正在取得位置…';navigator.geolocation.getCurrentPosition(p=>{if(request!==generation)return;pos=p.coords.latitude+','+p.coords.longitude;status.textContent='定位成功，點選下方分類探索附近地點。';render();},()=>{if(request!==generation)return;pos=null;status.textContent='無法定位，已使用選定區域。';render();},{timeout:12000,maximumAge:60000});});
+render();
+})();
+</script>
+
 <!-- CSS RADIO TABS -->
 <input class="tabs-input" type="radio" name="tabs" id="tab1" checked>
 <input class="tabs-input" type="radio" name="tabs" id="tab2">
