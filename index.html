@@ -480,9 +480,12 @@ footer {
   <details id="ledgerDetails" class="card" open>
     <summary>✦ 旅途記帳與費用統計</summary>
     <div style="padding-top:15px">
-      <div class="info-label">TRIP EXPENSES</div>
+      <div class="info-label">TRIP EXPENSES · CLOUD</div>
+      <div id="cloudStatus" role="status" class="small-note">正在連線…</div>
+      <div id="cloudLogin"><input id="cloudEmail" class="form-input" type="email" autocomplete="email" placeholder="Email"><input id="cloudPassword" class="form-input" type="password" autocomplete="current-password" placeholder="密碼" style="margin-top:8px"><button id="cloudSignIn" class="primary-btn" style="margin-top:8px">登入共同帳本</button></div>
+      <div id="cloudUser" hidden><span id="cloudName"></span> <button id="cloudRefresh" class="action-btn">重新同步</button> <button id="cloudSignOut" class="action-btn">登出</button></div>
       <div class="money-number" id="totalTwd">NT$ 0</div>
-      <div class="money-sub">目前累計支出 · 全部換算台幣</div>
+      <div class="money-sub">共同帳本累計支出 · 依本機參考匯率換算台幣</div>
       <hr class="flight-divider">
 
       <div class="subheading">新增一筆支出</div>
@@ -523,16 +526,8 @@ footer {
       <div class="subheading">支出明細</div>
       <div id="expenseList"><div class="empty">目前還沒有記帳資料</div></div>
 
-      <button class="danger-btn" id="clearStart" style="margin-top:15px">清空全部記帳</button>
-      <div class="confirm-area" id="clearConfirm">
-        <b style="font-size:13px">確定要刪除所有記帳資料嗎？</b>
-        <p class="small-note">這個動作無法復原。</p>
-        <div class="form-grid">
-          <button class="danger-btn" id="cancelClear">取消</button>
-          <button class="primary-btn" id="confirmClear" style="background:#a34e40">確認清空</button>
-        </div>
-      </div>
-      <p class="small-note">資料儲存在目前裝置的瀏覽器 localStorage。不同手機或瀏覽器不會自動同步。</p>
+      <p class="small-note">共同記帳需要網路及團員帳號。原本的本機記帳資料保留，不會自動上傳。行李與出發前清單仍儲存在個人裝置。</p>
+      <button id="exportLocal" class="action-btn">匯出舊版個人記帳備份</button>
     </div>
   </details>
 </section>
@@ -951,6 +946,7 @@ footer {
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 "use strict";
@@ -988,9 +984,7 @@ function showToast(message) {
   window.__toastTimer = setTimeout(()=>el.style.display="none",2200);
 }
 
-function saveExpenses() {
-  safeSet(STORAGE_KEY + "_expenses", expenses);
-}
+
 
 function getRate() {
   const rate = Number($("rate").value);
@@ -1012,7 +1006,7 @@ function renderExpenses() {
     return '<div class="stats-row"><span>'+day+'</span><b>NT$ '+sum.toFixed(2)+'</b></div>';
   }).join("");
 
-  const cats = {};
+  const cats = Object.create(null);
   expenses.forEach(e=>{
     cats[e.category]=(cats[e.category]||0)+twd(e.amount,e.currency);
   });
@@ -1024,7 +1018,7 @@ function renderExpenses() {
 
   $("expenseList").innerHTML = expenses.length
     ? expenses.slice().reverse().map((e,index)=>
-      '<div class="ledger-entry"><div class="entry-top"><span class="entry-name">'+escapeHtml(e.name)+'</span><span class="entry-amount">NT$ '+twd(e.amount,e.currency).toFixed(2)+'</span></div><div class="entry-meta">'+escapeHtml(e.day)+' · '+escapeHtml(e.category)+' · '+e.amount+' '+e.currency+'</div><button class="danger-btn" data-delete="'+(expenses.length-1-index)+'" style="margin-top:7px">刪除</button></div>'
+      '<div class="ledger-entry"><div class="entry-top"><span class="entry-name">'+escapeHtml(e.name)+'</span><span class="entry-amount">NT$ '+twd(e.amount,e.currency).toFixed(2)+'</span></div><div class="entry-meta">'+escapeHtml(e.day)+' · '+escapeHtml(e.category)+' · '+escapeHtml(e.amount)+' '+escapeHtml(e.currency)+' · '+escapeHtml(e.author)+' '+(e.created_by===cloudUid?'<button class="danger-btn" data-delete="'+escapeHtml(e.id)+'">刪除</button>':'')+'</div></div>'
     ).join("")
     : '<div class="empty">目前還沒有記帳資料</div>';
 }
@@ -1040,38 +1034,53 @@ $("expenseCategory").addEventListener("change",()=>{
     $("expenseCategory").value==="自行輸入" ? "block" : "none";
 });
 
-$("addExpense").addEventListener("click",()=>{
-  const name=$("expenseName").value.trim();
-  const amount=Number($("expenseAmount").value);
-  const selected=$("expenseCategory").value;
-  const category=selected==="自行輸入"
-    ? $("customCategory").value.trim() : selected;
-
-  if(!name || !category || !Number.isFinite(amount) || amount<=0) {
-    showToast("請填寫完整名稱、分類及有效金額");
-    return;
-  }
-
-  expenses.push({
-    name,amount,category,
-    currency:$("expenseCurrency").value,
-    day:$("expenseDay").value,
-    created:Date.now()
-  });
-  saveExpenses();
-  renderExpenses();
-  $("expenseName").value="";
-  $("expenseAmount").value="";
-  showToast("已新增支出");
-});
-
-$("expenseList").addEventListener("click",e=>{
-  const btn=e.target.closest("[data-delete]");
-  if(!btn)return;
-  expenses.splice(Number(btn.dataset.delete),1);
-  saveExpenses();
-  renderExpenses();
-});
+const cloud = window.supabase?.createClient("https://wzruirfwptzbvxogbwrd.supabase.co", "sb_publishable_owJkF8KlLF5fjByVdwJmzg_cu7Xpmxs");
+let cloudUid=null, ready=false, busy=false, generation=0, request=0, channel=null;
+const status = t => $("cloudStatus").textContent=t;
+function controls(){ $("addExpense").disabled=!ready||busy; }
+controls();
+async function refresh(){
+ if(!cloudUid)return;
+ const g=generation, r=++request;
+ try {
+ const [rows,members]=await Promise.all([cloud.from('expenses').select('*').order('created_at',{ascending:true}),cloud.from('trip_members').select('user_id,display_name')]);
+ if(g!==generation||r!==request)return;
+ if(rows.error||members.error)throw rows.error||members.error;
+ const names=new Map(members.data.map(m=>[m.user_id,m.display_name]));
+ expenses=rows.data.map(e=>({id:e.id,name:e.item,amount:Number(e.amount),currency:e.currency,category:e.category,day:'Day '+(['2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01'].indexOf(e.expense_date)+1),created_by:e.created_by,author:names.get(e.created_by)||'未取得姓名'}));
+ renderExpenses(); ready=true; status('已同步 · '+new Date().toLocaleTimeString('zh-TW')); controls();
+ }catch(e){if(g===generation&&r===request){ready=false;controls();status('同步失敗：'+e.message);}}
+}
+async function sessionChanged(session){
+ const uid=session?.user?.id||null;
+ if(uid===cloudUid&&uid)return;
+ const g=++generation; ready=false; cloudUid=uid; expenses=[];renderExpenses();controls();
+ if(channel){cloud.removeChannel(channel);channel=null;}
+ $('cloudLogin').hidden=!!uid; $('cloudUser').hidden=!uid;
+ if(!uid){status('請登入團員帳號');return;}
+ $('cloudName').textContent=session.user.email;
+ const m=await cloud.from('trip_members').select('display_name').eq('user_id',uid).maybeSingle();
+ if(g!==generation)return;
+ if(m.error||!m.data){status('無法驗證團員資格，請聯絡管理者');return;}
+ $('cloudName').textContent=m.data.display_name;
+ await refresh(); if(g!==generation)return;
+ channel=cloud.channel('trip-expenses-'+g).on('postgres_changes',{event:'*',schema:'public',table:'expenses'},()=>refresh()).subscribe(st=>{if(g===generation&&st==='SUBSCRIBED')refresh();});
+}
+$('cloudSignIn').onclick=async()=>{if(!cloud)return; $('cloudSignIn').disabled=true;try{const {error}=await cloud.auth.signInWithPassword({email:$('cloudEmail').value.trim(),password:$('cloudPassword').value});if(error)throw error;$('cloudPassword').value='';}catch(e){status('登入失敗：'+e.message);}finally{$('cloudSignIn').disabled=false;}};
+$('cloudSignOut').onclick=async()=>{const {error}=await cloud.auth.signOut();if(error)status(error.message);};
+$('cloudRefresh').onclick=()=>refresh();
+$('addExpense').onclick=async()=>{
+ if(!ready||busy)return;
+ const name=$('expenseName').value.trim(),amount=Number($('expenseAmount').value),selected=$('expenseCategory').value,category=selected==='自行輸入'?$('customCategory').value.trim():selected;
+ if(!name||!category||!Number.isFinite(amount)||amount<=0){showToast('請填寫完整名稱、分類及有效金額');return;}
+ busy=true;controls();try{const {error}=await cloud.from('expenses').insert({item:name,amount,category,currency:$('expenseCurrency').value,expense_date:['2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01'][Number($('expenseDay').value.slice(-1))-1],created_by:cloudUid});if(error)throw error;$('expenseName').value='';$('expenseAmount').value='';showToast('已新增雲端支出');await refresh();}catch(e){status('新增失敗：'+e.message);}finally{busy=false;controls();}
+};
+$('expenseList').onclick=async e=>{const btn=e.target.closest('[data-delete]');if(!btn||!ready||busy)return;const row=expenses.find(x=>String(x.id)===btn.dataset.delete);if(!row||row.created_by!==cloudUid||!window.confirm('確定刪除這筆支出？'))return;busy=true;controls();try{const {data,error}=await cloud.from('expenses').delete().eq('id',row.id).eq('created_by',cloudUid).select('id');if(error||!data.length)throw error||new Error('沒有刪除權限');await refresh();}catch(e){status('刪除失敗：'+e.message);}finally{busy=false;controls();}};
+$('exportLocal').onclick=()=>{const blob=new Blob([JSON.stringify(safeGet(STORAGE_KEY+'_expenses',[]),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chiangmai-local-expenses.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+if(cloud){cloud.auth.onAuthStateChange((event,session)=>setTimeout(()=>sessionChanged(session),0));}else{status('無法載入雲端服務，請確認網路');}
+window.addEventListener('online',()=>refresh());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+setInterval(()=>{if(ready&&document.visibilityState==='visible')refresh();},30000);
 
 $("rate").addEventListener("input",()=>{
   safeSet(STORAGE_KEY+"_rate",getRate());
@@ -1090,20 +1099,6 @@ function convert() {
 }
 $("convertAmount").addEventListener("input",convert);
 $("convertDirection").addEventListener("change",convert);
-
-$("clearStart").addEventListener("click",()=>{
-  $("clearConfirm").classList.add("show");
-});
-$("cancelClear").addEventListener("click",()=>{
-  $("clearConfirm").classList.remove("show");
-});
-$("confirmClear").addEventListener("click",()=>{
-  expenses=[];
-  saveExpenses();
-  renderExpenses();
-  $("clearConfirm").classList.remove("show");
-  showToast("記帳資料已清空");
-});
 
 const details=$("ledgerDetails");
 details.open=safeGet(STORAGE_KEY+"_ledgerOpen",true);
@@ -1178,7 +1173,7 @@ window.copyAddress = async function(id) {
 
 const savedRate=safeGet(STORAGE_KEY+"_rate",0.95);
 $("rate").value=savedRate;
-expenses=safeGet(STORAGE_KEY+"_expenses",[]);
+expenses=[];
 packing=safeGet(STORAGE_KEY+"_packing",[]);
 initChecks();
 renderPacking();
