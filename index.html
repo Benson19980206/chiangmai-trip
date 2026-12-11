@@ -419,6 +419,47 @@ footer {
 
 <body>
 <div class="page">
+<section class="section" id="tripChecklist">
+  <div class="day-header">
+    <div class="day-number">BEFORE DEPARTURE</div>
+    <h2>出發前確認清單</h2>
+    <div class="day-date">一項一項完成，安心出發。</div>
+  </div>
+  <div class="section">
+    <div class="card">
+      <div class="info-label">PRE-TRIP CHECKLIST</div>
+      <div id="progressText" class="info-title">完成 0 / 7 項</div>
+      <div style="height:7px;background:#e9ece6;border-radius:10px;margin-top:10px;overflow:hidden">
+        <div id="progressBar" style="height:100%;width:0;background:#496c57;transition:.2s"></div>
+      </div>
+      <div class="check-row"><input type="checkbox" data-check="insurance"><span>旅平險</span></div>
+      <div class="check-row"><input type="checkbox" data-check="entry"><span>入境申報</span></div>
+      <div class="check-row"><input type="checkbox" data-check="visa"><span>簽證</span></div>
+      <div class="check-row"><input type="checkbox" data-check="passport"><span>護照</span></div>
+      <div class="check-row"><input type="checkbox" data-check="esim"><span>eSIM</span></div>
+      <div class="check-row"><input type="checkbox" data-check="grab"><span>下載 Grab</span></div>
+      <div class="check-row"><input type="checkbox" data-check="cash"><span>準備等值現金 20,000</span></div>
+    </div>
+
+    <div class="card">
+      <div class="info-label">LUGGAGE CHECKLIST</div>
+      <div class="info-title">行李清單</div>
+      <p class="small-note">目前未提供行李項目，可自行新增。</p>
+      <div class="form-grid">
+        <input id="newPacking" class="form-input" placeholder="輸入行李項目">
+        <button id="addPacking" class="primary-btn">＋ 新增</button>
+      </div>
+      <div id="packingList"></div>
+    </div>
+
+    <div class="card">
+      <div class="info-label">TRAVEL REMINDER</div>
+      <div class="info-title">旅行小提醒</div>
+      <p class="info-sub">護照、登機資訊及重要訂房資料，建議另外保存離線版本。</p>
+      <p class="info-sub">8 位成人同行，建議出發前確認接送車輛與行李容量是否足夠。</p>
+    </div>
+  </div>
+</section>
 
 <header class="hero">
   <div class="eyebrow">CHIANG MAI · NEW YEAR ESCAPE</div>
@@ -448,6 +489,7 @@ footer {
     <div class="flight-detail">1月1日　11:25 → 15:55</div>
   </div>
 </header>
+<section class="section"><div class="card" style="text-align:center"><div class="info-label">NEW YEAR COUNTDOWN · THAILAND</div><h2 style="margin:8px 0">迎接 2027</h2><div id="nyCount" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><div style="background:#edf0e9;border-radius:10px;padding:10px 2px"><strong id="ny0" style="font-size:clamp(20px,5vw,34px);color:#244334;font-variant-numeric:tabular-nums">--</strong><div class="small-note">天</div></div><div style="background:#edf0e9;border-radius:10px;padding:10px 2px"><strong id="ny1" style="font-size:clamp(20px,5vw,34px);color:#244334;font-variant-numeric:tabular-nums">--</strong><div class="small-note">小時</div></div><div style="background:#edf0e9;border-radius:10px;padding:10px 2px"><strong id="ny2" style="font-size:clamp(20px,5vw,34px);color:#244334;font-variant-numeric:tabular-nums">--</strong><div class="small-note">分鐘</div></div><div style="background:#edf0e9;border-radius:10px;padding:10px 2px"><strong id="ny3" style="font-size:clamp(20px,5vw,34px);color:#244334;font-variant-numeric:tabular-nums">--</strong><div class="small-note">秒</div></div></div><p id="nyMessage" class="small-note">泰國時間 2027/01/01 00:00（台灣時間 01:00）</p></div></section>
 
 <!-- 匯率 -->
 <section class="section">
@@ -596,7 +638,7 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
   <label for="tab4">DAY 04</label>
   <label for="tab5">DAY 05</label>
   <label for="tab6">DAY 06</label>
-  <label for="tab7">出發前</label>
+  <label for="tab7" onclick="document.getElementById('tripChecklist').scrollIntoView()">出發前</label>
 </nav>
 
 <div class="panels">
@@ -628,11 +670,11 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
       <div class="weather-grid">
         <div><b>最高溫</b><span>待確認</span></div>
         <div><b>最低溫</b><span>待確認</span></div>
-        <div><b>降雨機率</b><span>待確認</span></div>
+        <div><b>最高降雨機率</b><span>待確認</span></div>
       </div>
       <div class="weather-note">目前超出可靠天氣預報範圍。建議出發前一週再查詢，白天可準備輕便衣物，早晚留意溫差。</div>
       <a href="https://www.google.com/search?q=Chiang+Mai+weather+December+27+2026" target="_blank" rel="noopener">查詢 12/27 清邁天氣 ↗</a>
-      <div class="small-note">來源：Google 天氣搜尋｜本攻略製作日：2026/11/20</div>
+      <div class="small-note weather-source">來源：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>｜清邁市區預報</div>
     </div>
 
     <div class="card">
@@ -685,8 +727,8 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
 <!-- DAY 2 -->
 <section class="tab-panel" id="panel2">
   <div class="day-header">
-    <div class="day-number">DAY 02 · OLD CITY</div>
-    <h2>古城漫遊・按摩放鬆</h2>
+    <div class="day-number">DAY 02 · ITINERARY</div>
+    <h2>山林賞花・古城探索</h2>
     <div class="day-date">12月28日（星期一）</div>
   </div>
   <div class="section">
@@ -705,36 +747,18 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
       <div class="weather-grid">
         <div><b>最高溫</b><span>待確認</span></div>
         <div><b>最低溫</b><span>待確認</span></div>
-        <div><b>降雨機率</b><span>待確認</span></div>
+        <div><b>最高降雨機率</b><span>待確認</span></div>
       </div>
       <div class="weather-note">建議穿著舒適步行鞋，早晚可準備薄外套。</div>
       <a href="https://www.google.com/search?q=Chiang+Mai+weather+December+28+2026" target="_blank" rel="noopener">查詢 12/28 天氣 ↗</a>
-      <div class="small-note">Google 天氣搜尋｜查詢日期：2026/11/20</div>
+      <div class="small-note weather-source">來源：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>｜清邁市區預報</div>
     </div>
     <div class="card">
       <div class="info-label">TRANSPORTATION</div>
       <div class="info-title">包車包導遊 10小時</div>
     </div>
     <h3 class="section-title">今日行程時間軸</h3>
-    <div class="card">
-      <div class="timeline">
-        <div class="timeline-item">
-          <div class="timeline-time">待安排</div>
-          <div class="timeline-place">塔佩門</div>
-          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Tha+Phae+Gate+Chiang+Mai" target="_blank">在地圖上看 ↗</a>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-time">待安排</div>
-          <div class="timeline-place">清邁古城</div>
-          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Chiang+Mai+Old+City" target="_blank">在地圖上看 ↗</a>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-time">待安排</div>
-          <div class="timeline-place">夜市</div>
-          <div class="timeline-note">夜市名稱尚未指定</div>
-        </div>
-      </div>
-    </div>
+<div class="card"><div class="timeline"><div class="timeline-item"><div class="timeline-time">約 10:30 抵達</div><div class="timeline-place">蒙占山 Mon Jam</div><div class="timeline-note">賞花、看小羊、草莓園</div><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Mon+Jam+Chiang+Mai" target="_blank" rel="noopener">在地圖上看 ↗</a></div><div class="timeline-item"><div class="timeline-time">第二站</div><div class="timeline-place">射擊場</div><div class="timeline-note">場地待確認</div></div><div class="timeline-item"><div class="timeline-time">第三站</div><div class="timeline-place">塔佩門</div><div class="timeline-note"></div><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Tha+Phae+Gate+Chiang+Mai" target="_blank" rel="noopener">在地圖上看 ↗</a></div><div class="timeline-item"><div class="timeline-time">第四站</div><div class="timeline-place">清邁古城</div><div class="timeline-note"></div><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Chiang+Mai+Old+City" target="_blank" rel="noopener">在地圖上看 ↗</a></div><div class="timeline-item"><div class="timeline-time">第五站</div><div class="timeline-place">夜市</div><div class="timeline-note">夜市名稱待確認</div></div></div></div>
     <h3 class="section-title">候選按摩 SPA</h3>
     <div class="card">
       <div class="candidate">
@@ -768,8 +792,8 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
 <!-- DAY 3 -->
 <section class="tab-panel" id="panel3">
   <div class="day-header">
-    <div class="day-number">DAY 03 · FREE DAY</div>
-    <h2>自由探索・享受假期</h2>
+    <div class="day-number">DAY 03 · ITINERARY</div>
+    <h2>叢林飛越・市集探索</h2>
     <div class="day-date">12月29日（星期二）</div>
   </div>
   <div class="section">
@@ -788,18 +812,18 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
       <div class="weather-grid">
         <div><b>最高溫</b><span>待確認</span></div>
         <div><b>最低溫</b><span>待確認</span></div>
-        <div><b>降雨機率</b><span>待確認</span></div>
+        <div><b>最高降雨機率</b><span>待確認</span></div>
       </div>
       <div class="weather-note">出門前查看即時天氣，準備防曬用品。</div>
       <a href="https://www.google.com/search?q=Chiang+Mai+weather+December+29+2026" target="_blank">查詢 12/29 天氣 ↗</a>
-      <div class="small-note">Google 天氣搜尋｜查詢日期：2026/11/20</div>
+      <div class="small-note weather-source">來源：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>｜清邁市區預報</div>
     </div>
     <div class="card">
       <div class="info-label">TRANSPORTATION</div>
       <div class="info-title">包車包導遊 10小時</div>
     </div>
     <h3 class="section-title">今日行程時間軸</h3>
-    <div class="card"><div class="empty">尚未安排固定行程，保留自由探索時間。</div></div>
+<div class="card"><div class="timeline"><div class="timeline-item"><div class="timeline-time">約 10:30 抵達</div><div class="timeline-place">Skyline 叢林飛越</div><div class="timeline-note"></div><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Skyline+Jungle+Luge+Chiang+Mai" target="_blank" rel="noopener">在地圖上看 ↗</a></div><div class="timeline-item"><div class="timeline-time">第二站</div><div class="timeline-place">瓦洛洛市集／水果街／Big-C</div><div class="timeline-note">Big-C 分店待確認</div><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Warorot+Market+Chiang+Mai" target="_blank" rel="noopener">在地圖上看 ↗</a></div><div class="timeline-item"><div class="timeline-time">第三站</div><div class="timeline-place">清邁大學後門夜市</div><div class="timeline-note"></div><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Chiang+Mai+University+Back+Gate+Night+Market" target="_blank" rel="noopener">在地圖上看 ↗</a></div></div></div>
     <h3 class="section-title">候選餐廳・景點・按摩</h3>
     <div class="card"><div class="empty">目前沒有額外候選資料。</div></div>
   </div>
@@ -808,8 +832,8 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
 <!-- DAY 4 -->
 <section class="tab-panel" id="panel4">
   <div class="day-header">
-    <div class="day-number">DAY 04 · HOTEL CHANGE</div>
-    <h2>換宿・清邁慢生活</h2>
+    <div class="day-number">DAY 04 · ITINERARY</div>
+    <h2>換宿・自然秘境・夜生活</h2>
     <div class="day-date">12月30日（星期三）</div>
   </div>
   <div class="section">
@@ -829,18 +853,18 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
       <div class="weather-grid">
         <div><b>最高溫</b><span>待確認</span></div>
         <div><b>最低溫</b><span>待確認</span></div>
-        <div><b>降雨機率</b><span>待確認</span></div>
+        <div><b>最高降雨機率</b><span>待確認</span></div>
       </div>
       <div class="weather-note">建議預留換宿與行李整理時間。</div>
       <a href="https://www.google.com/search?q=Chiang+Mai+weather+December+30+2026" target="_blank">查詢 12/30 天氣 ↗</a>
-      <div class="small-note">Google 天氣搜尋｜查詢日期：2026/11/20</div>
+      <div class="small-note weather-source">來源：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>｜清邁市區預報</div>
     </div>
     <div class="card">
       <div class="info-label">TRANSPORTATION</div>
       <div class="info-title">包車包導遊 10小時</div>
     </div>
     <h3 class="section-title">今日行程時間軸</h3>
-    <div class="card"><div class="empty">尚未提供固定行程。</div></div>
+<div class="card"><div class="timeline"><div class="timeline-item"><div class="timeline-time">約 10:30 抵達</div><div class="timeline-place">日本倉庫參觀</div><div class="timeline-note">確切地點待確認</div></div><div class="timeline-item"><div class="timeline-time">第二站</div><div class="timeline-place">天使秘境</div><div class="timeline-note">確切地點待確認</div></div><div class="timeline-item"><div class="timeline-time">第三站</div><div class="timeline-place">大象咖啡</div><div class="timeline-note">確切店家待確認</div></div><div class="timeline-item"><div class="timeline-time">第四站</div><div class="timeline-place">黏黏瀑布</div><div class="timeline-note"></div><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Bua+Tong+Sticky+Waterfall+Chiang+Mai" target="_blank" rel="noopener">在地圖上看 ↗</a></div><div class="timeline-item"><div class="timeline-time">第五站</div><div class="timeline-place">酒吧 Warm Up Cafe</div><div class="timeline-note"></div><a class="map-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Warm+Up+Cafe+Chiang+Mai" target="_blank" rel="noopener">在地圖上看 ↗</a></div></div></div>
     <h3 class="section-title">候選餐廳・景點</h3>
     <div class="card"><div class="empty">目前沒有額外候選資料。</div></div>
   </div>
@@ -849,8 +873,8 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
 <!-- DAY 5 -->
 <section class="tab-panel" id="panel5">
   <div class="day-header">
-    <div class="day-number">DAY 05 · NEW YEAR EVE</div>
-    <h2>跨年前夕・迎接新能量</h2>
+    <div class="day-number">DAY 05 · ITINERARY</div>
+    <h2>森林藝術・跨年告別 2026</h2>
     <div class="day-date">12月31日（星期四）</div>
   </div>
   <div class="section">
@@ -868,11 +892,11 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
       <div class="weather-grid">
         <div><b>最高溫</b><span>待確認</span></div>
         <div><b>最低溫</b><span>待確認</span></div>
-        <div><b>降雨機率</b><span>待確認</span></div>
+        <div><b>最高降雨機率</b><span>待確認</span></div>
       </div>
       <div class="weather-note">跨年夜活動與穿搭安排，請依當日天氣及活動資訊確認。</div>
       <a href="https://www.google.com/search?q=Chiang+Mai+weather+December+31+2026" target="_blank">查詢 12/31 天氣 ↗</a>
-      <div class="small-note">Google 天氣搜尋｜查詢日期：2026/11/20</div>
+      <div class="small-note weather-source">來源：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>｜清邁市區預報</div>
     </div>
     <div class="card">
       <div class="info-label">ITINERARY</div>
@@ -880,7 +904,7 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
       <div class="info-sub">原始資料填寫於當日行程欄位</div>
     </div>
     <h3 class="section-title">今日行程時間軸</h3>
-    <div class="card"><div class="empty">詳細行程尚未提供。</div></div>
+<div class="card"><div class="timeline"><div class="timeline-item"><div class="timeline-time">約 15:00</div><div class="timeline-place">從飯店出發</div><div class="timeline-note"></div></div><div class="timeline-item"><div class="timeline-time">第一站</div><div class="timeline-place">吃芒果糯米飯</div><div class="timeline-note">店家待確認</div></div><div class="timeline-item"><div class="timeline-time">第二站</div><div class="timeline-place">森林藝術市集</div><div class="timeline-note">確切地點待確認</div></div><div class="timeline-item"><div class="timeline-time">第三站</div><div class="timeline-place">黑森林餐廳／泰式料理</div><div class="timeline-note">確切店家待確認</div></div><div class="timeline-item"><div class="timeline-time">第四站</div><div class="timeline-place">跨年告別 2026</div><div class="timeline-note">倒數地點待確認；泰國時間午夜迎接 2027</div></div></div></div>
     <h3 class="section-title">候選餐廳・景點</h3>
     <div class="card"><div class="empty">目前沒有額外候選資料。</div></div>
   </div>
@@ -908,11 +932,11 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
       <div class="weather-grid">
         <div><b>最高溫</b><span>待確認</span></div>
         <div><b>最低溫</b><span>待確認</span></div>
-        <div><b>降雨機率</b><span>待確認</span></div>
+        <div><b>最高降雨機率</b><span>待確認</span></div>
       </div>
       <div class="weather-note">機場交通請預留時間，出門前確認行李及護照。</div>
       <a href="https://www.google.com/search?q=Chiang+Mai+weather+January+1+2027" target="_blank">查詢 1/1 天氣 ↗</a>
-      <div class="small-note">Google 天氣搜尋｜查詢日期：2026/11/20</div>
+      <div class="small-note weather-source">來源：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>｜清邁市區預報</div>
     </div>
     <div class="card">
       <div class="info-label">TRANSPORTATION</div>
@@ -938,48 +962,7 @@ window.addEventListener('online',boardLoad);document.addEventListener('visibilit
   </div>
 </section>
 
-<!-- CHECKLIST -->
-<section class="tab-panel" id="panel7">
-  <div class="day-header">
-    <div class="day-number">BEFORE DEPARTURE</div>
-    <h2>出發前確認清單</h2>
-    <div class="day-date">一項一項完成，安心出發。</div>
-  </div>
-  <div class="section">
-    <div class="card">
-      <div class="info-label">PRE-TRIP CHECKLIST</div>
-      <div id="progressText" class="info-title">完成 0 / 7 項</div>
-      <div style="height:7px;background:#e9ece6;border-radius:10px;margin-top:10px;overflow:hidden">
-        <div id="progressBar" style="height:100%;width:0;background:#496c57;transition:.2s"></div>
-      </div>
-      <div class="check-row"><input type="checkbox" data-check="insurance"><span>旅平險</span></div>
-      <div class="check-row"><input type="checkbox" data-check="entry"><span>入境申報</span></div>
-      <div class="check-row"><input type="checkbox" data-check="visa"><span>簽證</span></div>
-      <div class="check-row"><input type="checkbox" data-check="passport"><span>護照</span></div>
-      <div class="check-row"><input type="checkbox" data-check="esim"><span>eSIM</span></div>
-      <div class="check-row"><input type="checkbox" data-check="grab"><span>下載 Grab</span></div>
-      <div class="check-row"><input type="checkbox" data-check="cash"><span>準備等值現金 20,000</span></div>
-    </div>
-
-    <div class="card">
-      <div class="info-label">LUGGAGE CHECKLIST</div>
-      <div class="info-title">行李清單</div>
-      <p class="small-note">目前未提供行李項目，可自行新增。</p>
-      <div class="form-grid">
-        <input id="newPacking" class="form-input" placeholder="輸入行李項目">
-        <button id="addPacking" class="primary-btn">＋ 新增</button>
-      </div>
-      <div id="packingList"></div>
-    </div>
-
-    <div class="card">
-      <div class="info-label">TRAVEL REMINDER</div>
-      <div class="info-title">旅行小提醒</div>
-      <p class="info-sub">護照、登機資訊及重要訂房資料，建議另外保存離線版本。</p>
-      <p class="info-sub">8 位成人同行，建議出發前確認接送車輛與行李容量是否足夠。</p>
-    </div>
-  </div>
-</section>
+<section class="tab-panel" id="panel7"><div class="card"><a href="#tripChecklist">返回首頁旅行檢查清單 ↑</a></div></section>
 
 </div>
 
@@ -1252,6 +1235,22 @@ async function boardSession(session){const uid=session?.user?.id||null;if(uid===
 if(cloud)cloud.auth.onAuthStateChange((event,session)=>setTimeout(()=>boardSession(session),0));
 window.addEventListener('online',boardLoad);document.addEventListener('visibilitychange',()=>{if(!document.hidden)boardLoad();});setInterval(()=>{if(!document.hidden)boardLoad();},30000);
 
+})();
+</script>
+<script>
+(function(){
+const target=Date.parse('2027-01-01T00:00:00+07:00');
+function tick(){const n=Math.max(0,Math.ceil((target-Date.now())/1000));[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60].forEach((v,i)=>document.getElementById('ny'+i).textContent=String(v).padStart(2,'0'));if(!n)document.getElementById('nyMessage').textContent='新年快樂！歡迎 2027！';}
+tick();setInterval(tick,1000);
+const dates=['2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01'];
+const cards=dates.map((_,i)=>document.querySelector('#panel'+(i+1)+' .weather'));
+function status(c,t){c.querySelector('.weather-status').textContent=t;}
+async function weather(){
+try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=18.7883&longitude=98.9853&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FBangkok&forecast_days=16',{cache:'no-store'});if(!r.ok)throw Error('weather');const d=(await r.json()).daily;if(!d||!Array.isArray(d.time))throw Error('weather');
+const stamp=new Date().toLocaleString('zh-TW',{timeZone:'Asia/Bangkok'});
+cards.forEach((c,i)=>{const j=d.time.indexOf(dates[i]);const spans=c.querySelectorAll('.weather-grid span');const vals=j<0?[]:[d.temperature_2m_max[j],d.temperature_2m_min[j],d.precipitation_probability_max[j]];spans.forEach((e,k)=>e.textContent=Number.isFinite(vals[k])?vals[k]+(k===2?'%':'°C'):'待確認');const code=j<0?null:d.weather_code[j];status(c,j<0?'尚未進入預報範圍':code==null?'預報待更新':code===0?'晴朗':code<=3?'晴到多雲':code<=48?'霧':code>=95?'雷雨':code>=71&&code<=77?'降雪': '有降水可能');c.querySelector('.weather-source').textContent='Open-Meteo｜清邁市區｜查詢時間（泰國）：'+stamp;});
+}catch(e){cards.forEach(c=>{status(c,'暫時無法取得預報');c.querySelectorAll('.weather-grid span').forEach(e=>e.textContent='待確認');});}}
+weather();setInterval(weather,1800000);
 })();
 </script>
 </body>
